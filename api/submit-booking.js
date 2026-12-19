@@ -1,3 +1,5 @@
+import { sendMetaEvent } from "../lib/meta-capi.js";
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -34,7 +36,13 @@ export default async function handler(req, res) {
       referralSource,
       utmSource,
       utmMedium,
-      utmCampaign
+      utmCampaign,
+      // Meta tracking (optional). Sent by booking.html so the server-side Schedule
+      // event matches the browser Pixel event and Meta counts it once.
+      metaEventId,
+      fbp,
+      fbc,
+      eventSourceUrl
     } = req.body || {};
 
     if (
@@ -232,6 +240,23 @@ const referralNames = {
         errors: checkoutData.errors
       });
     }
+
+    /*
+     * STEP 4:
+     * Tell Meta the appointment was booked (Schedule), server side.
+     * Off until META_CAPI_ENABLED=true. Never blocks or fails the booking.
+     * Only sent when booking.html passed a metaEventId, which it does only for
+     * visitors who came from the Meta landing page.
+     * Only contact details are sent, hashed. No appointment or health details.
+     */
+    if (metaEventId) await sendMetaEvent(req, {
+      eventName: "Schedule",
+      eventId: metaEventId,
+      eventSourceUrl: eventSourceUrl || "https://www.luxurymedicalgroup.com/booking.html",
+      user: { email, phone: phoneNumber, firstName, lastName },
+      fbp,
+      fbc
+    });
 
     return res.status(200).json({
       success: true,
