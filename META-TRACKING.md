@@ -3,11 +3,10 @@
 Pixel ID: 1733428704971975. Everything below is OFF until the new site is live on luxurymedicalgroup.com.
 
 ## 1. Website (LuxuryMedicalGroup repo, branch V3)
-- `assets/js/lmg-meta.js` loads GA4 on every page, but the Meta Pixel runs ONLY on the Meta ad
-  landing page (/meta-wellness) and on /booking.html for visitors who came from it
-  (source=meta-marketing, utm_source=meta, fbclid, or the landing page earlier in the same tab).
-  It only sends to Meta on luxurymedicalgroup.com; elsewhere it logs to `window.__lmgMetaLog`.
-- Landing page: PageView, ViewContent, AddToCart (Book button click).
+- `assets/js/lmg-meta.js` loads GA4 and the Meta Pixel on every page, including the Meta landing
+  page (/meta-wellness) and /booking.html. It only sends on luxurymedicalgroup.com; elsewhere it
+  logs to `window.__lmgMetaLog`.
+- All pages: PageView. Home, service pages and /meta-wellness: ViewContent. Book/calculator clicks: AddToCart.
 - booking.html: PageView, InitiateCheckout (time picked), Lead (patient form submitted),
   Schedule (booking confirmed). Lead and Schedule also go server side with the same event_id.
 - Lead server copy: browser posts to `https://luxury-booking-api.vercel.app/api/meta-capi`.
